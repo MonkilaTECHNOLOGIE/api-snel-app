@@ -1,0 +1,35 @@
+import { z } from 'zod';
+import { prisma } from '../config/prisma';
+const fields = {
+  name: z.string().min(1),
+  commune: z.string().min(1),
+  quartier: z.string().min(1),
+  avenue: z.string().min(1),
+  power: z.string().min(1),
+  voltageLevel: z.string().min(1),
+  type: z.string().min(1),
+  regime: z.string().min(1),
+  aeration: z.string().min(1),
+  pavement: z.string().min(1),
+  toiture: z.string().min(1),
+  protectionMT: z.string().min(1),
+  protectionBT: z.string().min(1),
+  brandBT: z.string().nullable().optional(),
+  brandMT: z.string().nullable().optional(),
+  caliberBT: z.number().finite().nullable().optional(),
+  caliberMT: z.number().finite().nullable().optional(),
+  tgbt: z.string().min(1),
+  inspectionDate: z.coerce.date(),
+  publicFeeder: z.string().nullable().optional(),
+  privateFeeder: z.string().nullable().optional(),
+  outputCableState: z.string().min(1),
+  cabinState: z.string().min(1),
+  substationId: z.number().int().positive(),
+  feederId: z.number().int().positive().nullable().optional(),
+};
+export const cabineModel = {
+  name: 'cabins',
+  delegate: prisma.cabine,
+  createSchema: z.object(fields).strict(),
+  updateSchema: z.object(fields).partial().strict(),
+};

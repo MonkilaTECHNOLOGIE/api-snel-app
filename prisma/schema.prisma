@@ -1,0 +1,373 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  OPERATEUR
+  TECHNICIEN
+  LECTEUR
+}
+
+enum UserStatus {
+  ACTIVE
+  DISABLED
+}
+
+model User {
+  id             Int                 @id @default(autoincrement())
+  fullName       String
+  email          String              @unique
+  passwordHash   String
+  role           Role                @default(LECTEUR)
+  status         UserStatus          @default(ACTIVE)
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  manoeuvres     Manoeuvre[]
+  incidents      Incident[]
+  hourlyReadings HourlyReleve[]
+  cabinReadings  CabineReleve[]
+  maintenance    MaintenanceRecord[]
+
+  @@map("users")
+}
+
+model Substation {
+  id                Int            @id @default(autoincrement())
+  name              String
+  code              String         @unique
+  commune           String
+  quartier          String
+  avenue            String
+  voltageGrid       String
+  totalCapacity     Float
+  transformersCount Int
+  techType          String
+  telecomStatus     String
+  operator          String
+  transformerBrand  String?
+  fireProtection    String
+  ventilation       String
+  commissioningDate DateTime
+  status            String         @default("En service")
+  feeders           Feeder[]
+  cabins            Cabine[]
+  subscribers       Abonne[]
+  incidents         Incident[]
+  hourlyReadings    HourlyReleve[]
+  energyRecords     EnergyRecord[]
+  manoeuvres        Manoeuvre[]
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  @@map("substations")
+}
+
+model Feeder {
+  id                Int            @id @default(autoincrement())
+  name              String
+  voltageLevel      String
+  section           Float
+  nominalIntensity  Float
+  commissioningDate DateTime
+  substationId      Int
+  substation        Substation     @relation(fields: [substationId], references: [id], onDelete: Cascade)
+  departs           Depart[]
+  cabins            Cabine[]
+  incidents         Incident[]
+  hourlyReadings    HourlyReleve[]
+  energyRecords     EnergyRecord[]
+
+  @@unique([substationId, name])
+  @@map("feeders")
+}
+
+model Depart {
+  id                 Int                  @id @default(autoincrement())
+  code               String               @unique
+  name               String
+  cellNumber         String
+  targetZone         String
+  type               String
+  voltageLevel       String
+  nominalCurrent     Float
+  maxCapacity        Float
+  currentLoad        Float
+  installationType   String
+  lengthKm           Float?
+  protectionType     String
+  cableSection       String?
+  meteringState      String
+  lastInspectionDate DateTime
+  status             String               @default("Sous tension")
+  feederId           Int
+  feeder             Feeder               @relation(fields: [feederId], references: [id], onDelete: Cascade)
+  perturbations      PerturbationDepart[]
+
+  @@map("departs")
+}
+
+model Cabine {
+  id               Int                  @id @default(autoincrement())
+  name             String
+  commune          String
+  quartier         String
+  avenue           String
+  power            String
+  voltageLevel     String
+  type             String
+  regime           String
+  aeration         String
+  pavement         String
+  toiture          String
+  protectionMT     String
+  protectionBT     String
+  brandBT          String?
+  brandMT          String?
+  caliberBT        Float?
+  caliberMT        Float?
+  tgbt             String
+  inspectionDate   DateTime
+  publicFeeder     String?
+  privateFeeder    String?
+  outputCableState String
+  cabinState       String
+  substationId     Int
+  substation       Substation           @relation(fields: [substationId], references: [id], onDelete: Cascade)
+  feederId         Int?
+  feeder           Feeder?              @relation(fields: [feederId], references: [id], onDelete: SetNull)
+  subscribers      Abonne[]
+  incidents        PerturbationCabine[]
+  maintenance      MaintenanceRecord[]
+  readings         CabineReleve[]
+
+  @@unique([substationId, name])
+  @@map("cabines")
+}
+
+model Abonne {
+  id               Int          @id @default(autoincrement())
+  fullName         String
+  avenue           String
+  ownerName        String
+  ownerPhone       String?
+  occupantName     String?
+  occupantPhone    String?
+  apartmentsCount  Int
+  inhabitantsCount Int
+  constructionType String
+  email            String?
+  policeNumber     String       @unique
+  longitude        Float?
+  latitude         Float?
+  managedConsumer  String
+  clientType       String?
+  installedPower   Float?
+  connectionType   String
+  compliance       String
+  meterType        String
+  meterNumber      String?
+  substationId     Int
+  substation       Substation   @relation(fields: [substationId], references: [id], onDelete: Restrict)
+  cabinId          Int
+  cabine           Cabine       @relation(fields: [cabinId], references: [id], onDelete: Restrict)
+  equipements      Equipement[]
+  receivers        Recepteur[]
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  @@map("abonnes")
+}
+
+model Equipement {
+  id             Int    @id @default(autoincrement())
+  nom            String @map("name")
+  puissanceWatts Float  @map("powerWatts")
+  quantite       Int    @map("quantity")
+  subscriberId   Int
+  subscriber     Abonne @relation(fields: [subscriberId], references: [id], onDelete: Cascade)
+
+  @@map("equipements")
+}
+
+model Recepteur {
+  id                Int    @id @default(autoincrement())
+  name              String
+  power             Float
+  hoursPerDay       Float
+  consumptionPerDay Float
+  subscriberId      Int
+  subscriber        Abonne @relation(fields: [subscriberId], references: [id], onDelete: Cascade)
+
+  @@map("recepteurs")
+}
+
+model Manoeuvre {
+  id               Int               @id @default(autoincrement())
+  code             String            @unique
+  statusColor      String
+  travailARealiser String
+  etabliePar       String
+  dateManoeuvre    DateTime
+  status           String            @default("BROUILLON")
+  substationId     Int
+  substation       Substation        @relation(fields: [substationId], references: [id], onDelete: Restrict)
+  createdById      Int
+  createdBy        User              @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  steps            ManoeuvreStep[]
+  feeders          ManoeuvreFeeder[]
+  createdAt        DateTime          @default(now())
+
+  @@map("manoeuvres")
+}
+
+model ManoeuvreStep {
+  id                Int       @id @default(autoincrement())
+  position          String
+  actionDesignation String
+  obs               String
+  executed          Boolean   @default(false)
+  heureExecution    String?
+  manoeuvreId       Int
+  manoeuvre         Manoeuvre @relation(fields: [manoeuvreId], references: [id], onDelete: Cascade)
+
+  @@map("manoeuvre_steps")
+}
+
+model ManoeuvreFeeder {
+  id          Int       @id @default(autoincrement())
+  feederName  String
+  point       String
+  heure       String
+  manoeuvreId Int
+  manoeuvre   Manoeuvre @relation(fields: [manoeuvreId], references: [id], onDelete: Cascade)
+
+  @@map("manoeuvre_feeders")
+}
+
+model Incident {
+  id                Int        @id @default(autoincrement())
+  dateApparition    DateTime
+  heureApparition   String
+  natureIncident    String
+  affectedFeeder    String
+  chargeAvant       String?
+  etiquette         String?
+  cause             String
+  emplacementDefaut String?
+  dateRemise        DateTime?
+  heureRemise       String?
+  chargeApres       String?
+  consequences      String?
+  travauxEffectues  String?
+  equipe            String?
+  observation       String?
+  isRepairing       Boolean    @default(false)
+  substationId      Int
+  substation        Substation @relation(fields: [substationId], references: [id], onDelete: Restrict)
+  feederId          Int?
+  feeder            Feeder?    @relation(fields: [feederId], references: [id], onDelete: SetNull)
+  reportedById      Int
+  reportedBy        User       @relation(fields: [reportedById], references: [id], onDelete: Restrict)
+  createdAt         DateTime   @default(now())
+
+  @@map("incidents")
+}
+
+model PerturbationCabine {
+  id               Int       @id @default(autoincrement())
+  dateApparition   DateTime
+  heureApparition  String
+  natureIncident   String
+  cause            String
+  organeAffecte    String
+  dateRemise       DateTime?
+  heureRemise      String?
+  travauxEffectues String?
+  entite           String
+  retablissement   String
+  cabineId         Int
+  cabine           Cabine    @relation(fields: [cabineId], references: [id], onDelete: Cascade)
+
+  @@map("perturbations_cabine")
+}
+
+model PerturbationDepart {
+  id               Int       @id @default(autoincrement())
+  dateApparition   DateTime
+  heureApparition  String
+  nature           String
+  cause            String
+  travauxEffectues String?
+  dateRemise       DateTime?
+  heureRemise      String?
+  retablissement   String
+  departId         Int
+  depart           Depart    @relation(fields: [departId], references: [id], onDelete: Cascade)
+
+  @@map("perturbations_depart")
+}
+
+model HourlyReleve {
+  id           Int        @id @default(autoincrement())
+  dateReleve   DateTime
+  operateur    String
+  observation  String?
+  values       Json
+  substationId Int
+  substation   Substation @relation(fields: [substationId], references: [id], onDelete: Cascade)
+  feederId     Int
+  feeder       Feeder     @relation(fields: [feederId], references: [id], onDelete: Cascade)
+  recordedById Int
+  recordedBy   User       @relation(fields: [recordedById], references: [id], onDelete: Restrict)
+
+  @@map("hourly_releves")
+}
+
+model CabineReleve {
+  id           Int      @id @default(autoincrement())
+  dateReleve   DateTime
+  operateur    String
+  observation  String?
+  values       Json
+  cabineId     Int
+  cabine       Cabine   @relation(fields: [cabineId], references: [id], onDelete: Cascade)
+  recordedById Int
+  recordedBy   User     @relation(fields: [recordedById], references: [id], onDelete: Restrict)
+
+  @@map("cabine_releves")
+}
+
+model EnergyRecord {
+  id             Int        @id @default(autoincrement())
+  period         String
+  injectedEnergy Float
+  consumedEnergy Float
+  substationId   Int
+  substation     Substation @relation(fields: [substationId], references: [id], onDelete: Cascade)
+  feederId       Int
+  feeder         Feeder     @relation(fields: [feederId], references: [id], onDelete: Cascade)
+
+  @@unique([feederId, period])
+  @@map("energy_records")
+}
+
+model MaintenanceRecord {
+  id          Int      @id @default(autoincrement())
+  date        DateTime
+  type        String
+  technicien  String
+  statut      String
+  description String
+  cabineId    Int
+  cabine      Cabine   @relation(fields: [cabineId], references: [id], onDelete: Cascade)
+  createdById Int
+  createdBy   User     @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@map("maintenance_records")
+}

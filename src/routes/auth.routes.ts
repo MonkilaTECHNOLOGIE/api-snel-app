@@ -1,0 +1,14 @@
+import { Router } from 'express';
+import { z } from 'zod';
+import bcrypt from 'bcryptjs';
+import { authenticate, AuthRequest, authorize } from '../middleware/auth';
+import { Role } from '@prisma/client';
+import { prisma } from '../config/prisma';
+import * as auth from '../services/auth.service';
+const router=Router();
+const credentials=z.object({email:z.string().email(),password:z.string().min(12)});
+router.post('/login',async(req,res,next)=>{try{const x=credentials.parse(req.body);res.json(await auth.login(x.email,x.password));}catch(e){next(e);}});
+router.post('/register',authenticate,authorize(Role.ADMIN),async(req,res,next)=>{try{const x=credentials.extend({fullName:z.string().min(2),role:z.nativeEnum(Role).optional()}).parse(req.body);res.status(201).json(await auth.register(x));}catch(e){next(e);}});
+router.get('/me',authenticate,async(req:AuthRequest,res,next)=>{try{res.json(await prisma.user.findUniqueOrThrow({where:{id:req.user!.id},select:{id:true,fullName:true,email:true,role:true,status:true,createdAt:true}}));}catch(e){next(e);}});
+router.post('/change-password',authenticate,async(req:AuthRequest,res,next)=>{try{const input=z.object({currentPassword:z.string().min(1),newPassword:z.string().min(12)}).parse(req.body);const user=await prisma.user.findUniqueOrThrow({where:{id:req.user!.id}});if(!(await bcrypt.compare(input.currentPassword,user.passwordHash)))return res.status(401).json({error:'Mot de passe actuel incorrect'});await prisma.user.update({where:{id:user.id},data:{passwordHash:await bcrypt.hash(input.newPassword,12)}});res.json({message:'Mot de passe mis à jour'});}catch(e){next(e);}});
+export default router;
