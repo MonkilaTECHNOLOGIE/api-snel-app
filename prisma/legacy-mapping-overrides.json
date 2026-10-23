@@ -1,0 +1,7 @@
+{
+  "cabinSubstationByLegacyId": {},
+  "receiverSubscriberByLegacyId": {},
+  "disturbanceCabinByLegacyId": {},
+  "maintenanceCabinByLegacyId": {},
+  "manoeuvreCodeAliases": {}
+}

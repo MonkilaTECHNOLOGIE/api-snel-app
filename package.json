@@ -11,6 +11,7 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:seed": "tsx prisma/seed.ts",
+    "prisma:audit-legacy": "node --import tsx prisma/audit-legacy-mapping.ts",
     "prisma:migrate:deploy": "prisma migrate deploy",
     "test": "tsx --test tests/*.test.ts"
   },

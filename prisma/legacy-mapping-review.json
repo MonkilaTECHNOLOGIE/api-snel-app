@@ -1,0 +1,245 @@
+{
+  "source": "prisma/legacy-data.json",
+  "unresolved": {
+    "cabinsWithoutSubstation": [
+      {
+        "legacyCabinId": 138,
+        "name": "C12",
+        "commune": "BUMBU",
+        "quartier": "",
+        "feederId": 0,
+        "reason": "poste_source absent; commune/quartier ne suffisent pas à identifier le poste"
+      },
+      {
+        "legacyCabinId": 139,
+        "name": "H.HUMANITE",
+        "commune": "SELEMBAO",
+        "quartier": "HERADIE",
+        "feederId": 0,
+        "reason": "poste_source absent; commune/quartier ne suffisent pas à identifier le poste"
+      }
+    ],
+    "cabinDisturbances": [
+      {
+        "legacyDisturbanceId": 56,
+        "legacyCabinId": 139,
+        "cabinName": "H.HUMANITE",
+        "reason": "cabine source sans poste_source"
+      },
+      {
+        "legacyDisturbanceId": 57,
+        "legacyCabinId": 80,
+        "reason": "cabine référencée absente de la table cabines"
+      },
+      {
+        "legacyDisturbanceId": 132,
+        "legacyCabinId": 139,
+        "cabinName": "H.HUMANITE",
+        "reason": "cabine source sans poste_source"
+      },
+      {
+        "legacyDisturbanceId": 141,
+        "legacyCabinId": 139,
+        "cabinName": "H.HUMANITE",
+        "reason": "cabine source sans poste_source"
+      },
+      {
+        "legacyDisturbanceId": 511,
+        "legacyCabinId": 139,
+        "cabinName": "H.HUMANITE",
+        "reason": "cabine source sans poste_source"
+      },
+      {
+        "legacyDisturbanceId": 526,
+        "legacyCabinId": 6,
+        "reason": "cabine référencée absente de la table cabines"
+      }
+    ],
+    "receiverLinks": [
+      {
+        "legacySubscriberId": 1,
+        "legacyReceiverId": 1,
+        "quantity": 3,
+        "reason": "abonné référencé absent de la table abonnes"
+      },
+      {
+        "legacySubscriberId": 1,
+        "legacyReceiverId": 18,
+        "quantity": 2,
+        "reason": "abonné référencé absent de la table abonnes"
+      },
+      {
+        "legacySubscriberId": 1,
+        "legacyReceiverId": 20,
+        "quantity": 5,
+        "reason": "abonné référencé absent de la table abonnes"
+      },
+      {
+        "legacySubscriberId": 1,
+        "legacyReceiverId": 15,
+        "quantity": 9,
+        "reason": "abonné référencé absent de la table abonnes"
+      },
+      {
+        "legacySubscriberId": 2,
+        "legacyReceiverId": 1,
+        "quantity": 2,
+        "reason": "abonné référencé absent de la table abonnes"
+      },
+      {
+        "legacySubscriberId": 2,
+        "legacyReceiverId": 1,
+        "quantity": 2,
+        "reason": "abonné référencé absent de la table abonnes"
+      },
+      {
+        "legacySubscriberId": 2,
+        "legacyReceiverId": 15,
+        "quantity": 2,
+        "reason": "abonné référencé absent de la table abonnes"
+      },
+      {
+        "legacySubscriberId": 2,
+        "legacyReceiverId": 19,
+        "quantity": 5,
+        "reason": "abonné référencé absent de la table abonnes"
+      },
+      {
+        "legacySubscriberId": 2,
+        "legacyReceiverId": 19,
+        "quantity": 5,
+        "reason": "abonné référencé absent de la table abonnes"
+      },
+      {
+        "legacySubscriberId": 3,
+        "legacyReceiverId": 14,
+        "quantity": 2,
+        "reason": "abonné référencé absent de la table abonnes"
+      }
+    ],
+    "maintenance": [
+      {
+        "legacyMaintenanceId": 14,
+        "station": "POSTE FUNA",
+        "cabinLabel": "Cabine LUKA",
+        "candidates": [
+          {
+            "legacyCabinId": 5,
+            "name": "LUKAWU",
+            "sourceStation": "MAKALA",
+            "sameStation": false
+          },
+          {
+            "legacyCabinId": 0,
+            "name": "MOLUKA",
+            "sourceStation": "BADIADINGI",
+            "sameStation": false
+          }
+        ],
+        "reason": "aucune cabine unique dont le nom et le poste concordent"
+      }
+    ],
+    "manoeuvreStepsWithoutHeader": [
+      {
+        "sourceCode": "1558134331973",
+        "rowCount": 1
+      },
+      {
+        "sourceCode": "1558134432798",
+        "rowCount": 1
+      },
+      {
+        "sourceCode": "1558134509449",
+        "rowCount": 1
+      },
+      {
+        "sourceCode": "1560444272316",
+        "rowCount": 1
+      },
+      {
+        "sourceCode": "1561054345840",
+        "rowCount": 2
+      },
+      {
+        "sourceCode": "1561598280",
+        "rowCount": 3
+      }
+    ],
+    "manoeuvreFeedersWithoutHeader": [
+      {
+        "sourceCode": "1558134509449",
+        "rowCount": 1
+      },
+      {
+        "sourceCode": "1560444272316",
+        "rowCount": 1
+      },
+      {
+        "sourceCode": "1561054345840",
+        "rowCount": 1
+      }
+    ],
+    "manoeuvreExecutionsWithoutHeader": [
+      {
+        "legacyExecutionId": 20,
+        "sourceCode": "3",
+        "doneAt": "27-06-2019 01:02",
+        "reason": "code sans en-tête correspondant; données exécutant/date non représentées par le modèle courant"
+      },
+      {
+        "legacyExecutionId": 21,
+        "sourceCode": "10",
+        "doneAt": "27-06-2019 03:29",
+        "reason": "code sans en-tête correspondant; données exécutant/date non représentées par le modèle courant"
+      },
+      {
+        "legacyExecutionId": 22,
+        "sourceCode": "13",
+        "doneAt": "29-06-2019 02:46",
+        "reason": "code sans en-tête correspondant; données exécutant/date non représentées par le modèle courant"
+      }
+    ]
+  },
+  "archivedTablesWithoutDedicatedModel": [
+    {
+      "table": "couter",
+      "rowCount": 2,
+      "reason": "table de comptage historique sans entité métier dans le modèle"
+    },
+    {
+      "table": "cvs",
+      "rowCount": 8,
+      "reason": "catalogue auxiliaire non référencé par les modèles actuels"
+    },
+    {
+      "table": "direction",
+      "rowCount": 6,
+      "reason": "annuaire organisationnel non demandé dans les interfaces métier"
+    },
+    {
+      "table": "dkx",
+      "rowCount": 5,
+      "reason": "catalogue de directions sans relation avec les entités importées"
+    },
+    {
+      "table": "feeder_cat",
+      "rowCount": 3,
+      "reason": "catalogue de niveaux/catégories sans relation étrangère exploitable"
+    },
+    {
+      "table": "feeder_trocons",
+      "rowCount": 5,
+      "reason": "tronçons de feeder sans modèle dédié dans le schéma actuel"
+    },
+    {
+      "table": "mode_operatoire_executed",
+      "rowCount": 3,
+      "reason": "exécutions sans en-tête de manœuvre correspondant ni modèle d’exécution"
+    },
+    {
+      "table": "msibstalation_caracteristique",
+      "rowCount": 2,
+      "reason": "caractéristiques de maintenance sans équipement/cabine lié avec certitude"
+    }
+  ]
+}

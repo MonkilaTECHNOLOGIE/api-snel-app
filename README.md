@@ -52,9 +52,13 @@ Les paramètres `where` acceptent un objet JSON Prisma pour filtrer. Les champs 
 
 ## Import des données historiques SNEL
 
-`prisma/legacy-data.json` contient les données exportées du dump SQL. Le seed traduit les associations récepteur-abonné en lignes `Recepteur` appartenant à l’abonné et développe la quantité historique en plusieurs lignes, conformément au modèle courant. Les tables historiques sans modèle compatible et les associations sans relation valide restent dans ce JSON. Les étapes et feeders de manœuvre sans en-tête correspondant sont ignorés pendant l’import relationnel. Les anciennes tables `users` et `user_account` ne sont jamais exportées ni importées.
+`prisma/legacy-data.json` contient les données exportées du dump SQL. Le seed traduit les associations récepteur-abonné en lignes `Recepteur` appartenant à l’abonné et développe la quantité historique en plusieurs lignes, conformément au modèle courant. Si un relevé donne un poste existant et un nom de feeder absent du référentiel, le seed crée un feeder à ce poste avec le libellé source exact; les caractéristiques électriques absentes restent marquées « Non renseigné » ou à `0` lorsque le modèle impose une valeur numérique. Les associations sans relation métier défendable restent dans ce JSON. Les étapes et feeders de manœuvre sans en-tête correspondant sont ignorés pendant l’import relationnel. Les anciennes tables `users` et `user_account` ne sont jamais exportées ni importées.
 
 Après configuration de `DATABASE_URL` et `SEED_ADMIN_PASSWORD`, appliquer les migrations puis lancer `npm run prisma:seed`. Le seed est réexécutable et préserve les identifiants historiques lorsqu’ils sont présents.
+
+Pour auditer les correspondances qui ne peuvent pas être importées sans inventer de relation, lancer `npm run prisma:audit-legacy`. Le rapport `prisma/legacy-mapping-review.json` liste les clés orphelines, les postes manquants et les tables historiques sans modèle dédié; il est régénérable à partir du JSON source et des correspondances manuelles.
+
+Les corrections métier confirmées se déclarent dans `prisma/legacy-mapping-overrides.json`, puis le seed est relancé. `cabinSubstationByLegacyId` relie une cabine source au `Substation.id` cible; `receiverSubscriberByLegacyId` relie un ancien identifiant d’abonné au `Abonne.id` cible; `disturbanceCabinByLegacyId` et `maintenanceCabinByLegacyId` attendent un `Cabine.id`; `manoeuvreCodeAliases` relie un code d’étape/feeder historique au code d’un en-tête de manœuvre importé. Le seed vérifie l’existence des cibles avant d’insérer les relations.
 
 `installedPower` est recalculé à la création ou à la modification des équipements d’un abonné. `clientType` reste fourni par le client, car les règles de classification métier SNEL ne sont pas précisées.
 
