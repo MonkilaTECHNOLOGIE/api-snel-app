@@ -299,7 +299,7 @@ async function main() {
   const email = process.env.SEED_ADMIN_EMAIL || 'admin@snel.local';
   const password = process.env.SEED_ADMIN_PASSWORD;
   if (!password || password.length < 12) throw new Error('Définir SEED_ADMIN_PASSWORD avec au moins 12 caractères pour créer le compte administrateur');
-  const admin = await prisma.user.upsert({ where: { email }, update: {}, create: { fullName: 'Administrateur SNEL', email, passwordHash: await bcrypt.hash(password, 12), role: Role.ADMIN } });
+  const admin = await prisma.user.upsert({ where: { email }, update: {}, create: { fullName: 'Administrateur SNEL', email, passwordHash: await bcrypt.hash(password, 12), roles: { create: [{ role: Role.ADMIN }] } } });
   await importLegacy(admin.id);
   console.log(`Administrateur prêt: ${admin.email}`);
 }

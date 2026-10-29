@@ -16,5 +16,9 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
     if (err.code === 'P2011' || err.code === 'P2000') return res.status(400).json({ error: 'Un champ requis est manquant ou invalide' });
   }
   if (err instanceof Prisma.PrismaClientValidationError) return res.status(400).json({ error: 'Données incompatibles avec le modèle demandé' });
+  if (err instanceof Prisma.PrismaClientInitializationError) {
+    console.error('Connexion à la base de données impossible:', err.message);
+    return res.status(503).json({ error: 'Base de données indisponible. Vérifiez la configuration DATABASE_URL et les identifiants PostgreSQL.' });
+  }
   console.error(err); res.status(500).json({ error: 'Erreur interne du serveur' });
 }

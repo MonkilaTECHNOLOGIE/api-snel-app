@@ -20,21 +20,32 @@ enum UserStatus {
 }
 
 model User {
-  id             Int                 @id @default(autoincrement())
+  id             Int                  @id @default(autoincrement())
   fullName       String
-  email          String              @unique
+  email          String               @unique
   passwordHash   String
-  role           Role                @default(LECTEUR)
-  status         UserStatus          @default(ACTIVE)
-  createdAt      DateTime            @default(now())
-  updatedAt      DateTime            @updatedAt
+  status         UserStatus           @default(ACTIVE)
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
   manoeuvres     Manoeuvre[]
   incidents      Incident[]
   hourlyReadings HourlyReleve[]
   cabinReadings  CabineReleve[]
   maintenance    MaintenanceRecord[]
+  auditLogs      AuditLog[]
+  roles          UserRoleAssignment[]
 
   @@map("users")
+}
+
+model UserRoleAssignment {
+  userId Int
+  role   Role
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, role])
+  @@index([role])
+  @@map("user_roles")
 }
 
 model Substation {
@@ -370,4 +381,22 @@ model MaintenanceRecord {
   createdBy   User     @relation(fields: [createdById], references: [id], onDelete: Restrict)
 
   @@map("maintenance_records")
+}
+
+model AuditLog {
+  id         Int      @id @default(autoincrement())
+  actorId    Int?
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action     String
+  entity     String
+  entityId   String?
+  method     String
+  path       String
+  statusCode Int
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([actorId, createdAt])
+  @@index([entity, entityId])
+  @@map("audit_logs")
 }
